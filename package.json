@@ -1,0 +1,63 @@
+{
+  "name": "@mohmad-dev/envpilot",
+  "version": "1.0.0",
+  "description": "Zero-dependency .env auditor, secret leak detector, env drift comparator, and Laravel/Next.js config validator (CLI + TypeScript library).",
+  "keywords": [
+    "env",
+    "dotenv",
+    "security",
+    "secrets",
+    "env-drift",
+    "laravel",
+    "nextjs",
+    "audit",
+    "cli",
+    "ci",
+    "sarif",
+    "typescript"
+  ],
+  "homepage": "https://github.com/mohmad-dev/envpilot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohmad-dev/envpilot.git"
+  },
+  "license": "MIT",
+  "author": "mohmad-dev <dev.moe.ahmed@gmail.com>",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "envpilot": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean && tsup src/cli.ts --format esm",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}
