@@ -1,0 +1,29 @@
+name: 'envpilot - .env Audit'
+description: 'Audit .env files in CI: catch env drift, secret leaks and NEXT_PUBLIC_ exposure before deploy.'
+author: 'Mohamed Ahmed Marei'
+inputs:
+  args:
+    description: 'Arguments passed to envpilot (e.g. "check", "check --ci", "check --format sarif --output results.sarif")'
+    required: false
+    default: 'check'
+  version:
+    description: 'envpilot version to run (npm version or dist-tag)'
+    required: false
+    default: 'latest'
+  node-version:
+    description: 'Node.js version to set up'
+    required: false
+    default: '20'
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: Run envpilot
+      shell: bash
+      run: npx -y "@mohmad-dev/envpilot@${{ inputs.version }}" ${{ inputs.args }}
+branding:
+  icon: 'shield'
+  color: 'green'
