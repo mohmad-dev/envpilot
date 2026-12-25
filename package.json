@@ -14,7 +14,11 @@
     "cli",
     "ci",
     "sarif",
-    "typescript"
+    "typescript",
+    "secret-scanning",
+    "env-validation",
+    "gitignore",
+    "devsecops"
   ],
   "homepage": "https://github.com/mohmad-dev/envpilot",
   "repository": {

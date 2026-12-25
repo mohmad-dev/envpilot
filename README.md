@@ -1,6 +1,7 @@
 # EnvPilot (`@mohmad-dev/envpilot`)
 
 [![CI](https://github.com/mohmad-dev/envpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/mohmad-dev/envpilot/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@mohmad-dev/envpilot.svg)](https://www.npmjs.com/package/@mohmad-dev/envpilot)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)
 
@@ -31,6 +32,64 @@ npx @mohmad-dev/envpilot
 npm install -g @mohmad-dev/envpilot
 envpilot check
 ```
+
+### Demo (real output)
+
+Captured by running `envpilot check --no-color` (v1.0.0) in a small Laravel project (an `artisan` file, `.gitignore` without `.env`, `APP_ENV=production`, `APP_DEBUG=true`, empty `APP_KEY`, `APP_URL=http://localhost`, `DB_PASSWORD=secret`). Exit code was `1`.
+
+```text
+EnvPilot v1.0.0 — Environment & Secret Audit
+Target: …/epdemo | Presets: laravel
+
+ CRITICAL  [ENV_NOT_GITIGNORED] (.gitignore)
+  .gitignore does not ignore ".env" — local secrets are at risk of being committed.
+  ↳ Fix: Add ".env" and ".env.local" to .gitignore immediately.
+ CRITICAL  [LARAVEL_APP_KEY_MISSING] (.env:3)
+  Laravel APP_KEY is missing or empty.
+  ↳ Fix: Generate an encryption key with "php artisan key:generate".
+ CRITICAL  [LARAVEL_DEBUG_IN_PROD] (.env:2)
+  APP_DEBUG=true in production exposes stack traces, environment variables, and request internals.
+  ↳ Fix: Set APP_DEBUG=false in production.
+ERROR    [ENV_PLACEHOLDER_VALUE] (.env:5)
+  Key "DB_PASSWORD" still contains a placeholder value in .env.
+ERROR    [ENV_MISSING_KEY] (.env)
+  Key "MAIL_HOST" is declared in .env.example (line 6) but missing from .env.
+ERROR    [LARAVEL_INSECURE_APP_URL] (.env:4)
+  APP_URL uses plain HTTP or a localhost address in production.
+ERROR    [LARAVEL_WEAK_DB_PASSWORD] (.env:5)
+  Production database (default) has an empty, weak, or placeholder DB_PASSWORD.
+WARNING  [ENV_EMPTY_VALUE] (.env:3)
+  Key "APP_KEY" is empty in .env.
+WARNING  [ENV_UNDOCUMENTED_KEY] (.env.example:6)
+  Key "STRIPE_KEY" exists in .env (line 6) but is not documented in .env.example.
+
+Result: FAILED | Health Score: 0/100 | Critical: 3, Errors: 4, Warnings: 2, Info: 0
+```
+
+(`Fix:` lines for the ERROR/WARNING entries are omitted here for brevity; the tool prints them.)
+
+`envpilot diff .env .env.example` on the same project (values are redacted):
+
+```text
+EnvPilot Drift Diff: .env ↔ .env.example
+
+Only in .env (1):
+  - STRIPE_KEY
+
+Only in .env.example (1):
+  + MAIL_HOST
+
+Empty vs populated mismatch (2):
+  ! APP_URL (.env set, .env.example empty)
+  ! DB_PASSWORD (.env set, .env.example empty)
+
+Different values (1, values redacted):
+  ~ APP_DEBUG
+
+Summary: 2 identical, 1 value-diff, 2 empty-mismatch, 1 only-in-A, 1 only-in-B
+```
+
+The process exits non-zero when the audit fails, so it can gate CI.
 
 ### Programmatic API (TypeScript / ESM / CJS)
 
@@ -124,6 +183,21 @@ jobs:
 ```
 
 ---
+
+## Limitations
+
+- Detection is pattern/heuristic based (regex secret patterns, name heuristics); it can miss secrets and can produce false positives. It complements, not replaces, dedicated secret scanners.
+- Presets only cover the Laravel and Next.js rules listed above.
+- Production-only rules apply when `APP_ENV`/`NODE_ENV` indicates production or `--prod` is passed.
+
+## Development
+
+```bash
+npm install
+npm run typecheck
+npm run build   # CLI-based tests use dist/cli.js and are skipped if it is absent
+npm test
+```
 
 ## Security & Privacy Guarantee
 
