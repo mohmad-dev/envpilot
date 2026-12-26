@@ -159,7 +159,11 @@ Global flags: `--no-color`, `-h` / `--help`, `-v` / `--version`.
 
 ---
 
-## GitHub Actions CI Integration
+## CI Integration
+
+Examples for [GitHub Actions](#github-actions) and [GitLab CI](#gitlab-ci).
+
+### GitHub Actions
 
 ```yaml
 name: Env Audit
@@ -181,6 +185,32 @@ jobs:
         with:
           sarif_file: envpilot.sarif
 ```
+
+### GitLab CI
+
+Add this job to `.gitlab-ci.yml`. It checks `.env.example` itself, so no
+real `.env` needs to be committed: the job fails on drift between the
+variables referenced in code (`process.env` / `env()`) and the template,
+on secrets committed to the template, and on `NEXT_PUBLIC_*` variables
+with sensitive names, which would be inlined into browser bundles.
+
+```yaml
+envpilot:
+  image: node:20
+  stage: test
+  script:
+    - npx --yes @mohmad-dev/envpilot check --env .env.example --example .env.example --usage
+```
+
+Both flags point at the template on purpose: `--example` is the
+schema/config path, and `--env` is the file the Laravel and Next.js
+presets run against. If your template lives elsewhere, pass that path to
+both flags, for example `--env config/.env.example --example
+config/.env.example`. If CI has a real env file, pass it to `--env`
+instead and keep `--example` on the template to check the two against
+each other; add `--prod` in that case to enforce the production rules.
+Leave `--prod` and `--strict` off for a template-only check, since empty
+template values are expected and only reported as warnings.
 
 ---
 
