@@ -240,3 +240,25 @@ npm test
 ## License
 
 MIT © [mohmad-dev](https://github.com/mohmad-dev)
+
+
+### CircleCI
+
+Add this job to `.circleci/config.yml`. Like the GitLab CI example, it checks `.env.example` itself, so no real `.env` needs to be committed.
+
+```yaml
+version: 2.1
+jobs:
+  envpilot:
+    docker:
+      - image: cimg/node:20.0
+    steps:
+      - checkout
+      - run:
+          name: Run EnvPilot
+          command: npx --yes @mohmad-dev/envpilot check --env .env.example --example .env.example --usage
+workflows:
+  env-audit:
+    jobs:
+      - envpilot
+```
