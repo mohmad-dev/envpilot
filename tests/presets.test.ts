@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { parseEnv } from '../src/parser.js';
 import { isLaravelProject, runLaravelChecks } from '../src/presets/laravel.js';
 import { isNextjsProject, runNextjsChecks } from '../src/presets/nextjs.js';
+import { isViteProject, runViteChecks } from '../src/presets/vite.js';
+import { auditProject } from '../src/audit.js';
 
 const tempDirs: string[] = [];
 
@@ -120,5 +122,43 @@ describe('Next.js preset', () => {
     );
 
     expect(runNextjsChecks(env)).toHaveLength(0);
+  });
+});
+
+describe('Vite preset', () => {
+  it('auto-detects Vite via vite.config.ts, package.json, or VITE_* keys', () => {
+    const dir = makeTempDir();
+    expect(isViteProject(dir)).toBe(false);
+    expect(isViteProject(dir, parseEnv('VITE_API_URL=https://api.example.com').map)).toBe(true);
+
+    fs.writeFileSync(path.join(dir, 'vite.config.ts'), 'export default {};', 'utf8');
+    expect(isViteProject(dir)).toBe(true);
+  });
+
+  it('detects VITE_* secret leaks without exposing raw values', () => {
+    const fakeToken = 'sk_' + 'live_' + '1234567890abcdef12345678';
+    const env = parseEnv(
+      [
+        'VITE_API_SECRET=fake-secret-value',
+        `VITE_PUBLIC_LABEL=${fakeToken}`,
+        'VITE_APP_NAME=DemoApp',
+      ].join('\n')
+    );
+
+    const findings = runViteChecks(env);
+    expect(findings.filter((f) => f.ruleId === 'VITE_SECRET_IN_PUBLIC_VAR')).toHaveLength(2);
+    expect(findings.every((f) => !f.message.includes(fakeToken))).toBe(true);
+    expect(findings.every((f) => f.maskedValue !== fakeToken)).toBe(true);
+  });
+
+  it('wires into auditProject auto-detection', () => {
+    const dir = makeTempDir();
+    fs.writeFileSync(path.join(dir, 'vite.config.ts'), 'export default {};', 'utf8');
+    fs.writeFileSync(path.join(dir, '.env'), 'VITE_API_SECRET=fake-value\n', 'utf8');
+    fs.writeFileSync(path.join(dir, '.env.example'), 'VITE_API_SECRET=\n', 'utf8');
+
+    const report = auditProject({ cwd: dir, preset: 'auto' });
+    expect(report.detectedFrameworks).toContain('vite');
+    expect(report.findings.some((f) => f.ruleId === 'VITE_SECRET_IN_PUBLIC_VAR')).toBe(true);
   });
 });

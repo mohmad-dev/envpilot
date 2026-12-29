@@ -157,6 +157,9 @@ Global flags: `--no-color`, `-h` / `--help`, `-v` / `--version`.
 - `NEXTJS_LOCALHOST_URL_IN_PROD`: `NEXTAUTH_URL`, `AUTH_URL`, or `NEXT_PUBLIC_*_URL` pointing to localhost in production
 - `NEXTJS_DEBUG_IN_PROD`: `NEXT_PUBLIC_DEBUG=true` or `DEBUG=*` in production
 
+### Vite Preset (`--preset vite` or auto-detected via `vite.config.*` / `package.json`)
+- `VITE_SECRET_IN_PUBLIC_VAR`: `VITE_*` variable with a sensitive name (`SECRET`, `TOKEN`, `PASSWORD`, `SERVICE_ROLE`, `DATABASE_URL`, etc.) or matching a secret pattern
+
 ---
 
 ## CI Integration
@@ -238,7 +241,7 @@ workflows:
 ## Limitations
 
 - Detection is pattern/heuristic based (regex secret patterns, name heuristics); it can miss secrets and can produce false positives. It complements, not replaces, dedicated secret scanners.
-- Presets only cover the Laravel and Next.js rules listed above.
+- Presets only cover the Laravel, Next.js, and Vite rules listed above.
 - Production-only rules apply when `APP_ENV`/`NODE_ENV` indicates production or `--prod` is passed.
 
 ## Development

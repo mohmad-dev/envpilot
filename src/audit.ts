@@ -4,6 +4,7 @@ import { checkParity } from './parity.js';
 import { parseEnv } from './parser.js';
 import { isLaravelProject, runLaravelChecks } from './presets/laravel.js';
 import { isNextjsProject, runNextjsChecks } from './presets/nextjs.js';
+import { isViteProject, runViteChecks } from './presets/vite.js';
 import { checkGitignore, scanDirectorySecrets, scanEnvSecrets } from './secrets.js';
 import type { AuditOptions, AuditReport, AuditSummary, Finding, ParsedEnv } from './types.js';
 import { scanCodeUsage } from './usage.js';
@@ -90,7 +91,7 @@ export function auditProject(options: AuditOptions = {}): AuditReport {
 
   const preset = options.preset ?? 'auto';
   const envMap = parsedEnv?.map ?? parsedExample?.map;
-  const detectedFrameworks: Array<'laravel' | 'nextjs'> = [];
+  const detectedFrameworks: Array<'laravel' | 'nextjs' | 'vite'> = [];
 
   const runLaravel =
     preset === 'laravel' ||
@@ -101,6 +102,8 @@ export function auditProject(options: AuditOptions = {}): AuditReport {
     preset === 'nextjs' ||
     preset === 'both' ||
     (preset === 'auto' && isNextjsProject(cwd, envMap));
+
+  const runVite = preset === 'vite' || (preset === 'auto' && isViteProject(cwd, envMap));
 
   if (runLaravel) {
     detectedFrameworks.push('laravel');
@@ -117,6 +120,13 @@ export function auditProject(options: AuditOptions = {}): AuditReport {
       findings.push(
         ...runNextjsChecks(parsedEnv, { file: envFile, forceProd: options.forceProd })
       );
+    }
+  }
+
+  if (runVite) {
+    detectedFrameworks.push('vite');
+    if (parsedEnv) {
+      findings.push(...runViteChecks(parsedEnv, { file: envFile }));
     }
   }
 

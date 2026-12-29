@@ -1,6 +1,6 @@
 export type Severity = 'critical' | 'error' | 'warning' | 'info';
 
-export type FrameworkPreset = 'auto' | 'laravel' | 'nextjs' | 'both' | 'none';
+export type FrameworkPreset = 'auto' | 'laravel' | 'nextjs' | 'vite' | 'both' | 'none';
 
 export type FindingCategory =
   | 'parity'
@@ -8,6 +8,7 @@ export type FindingCategory =
   | 'drift'
   | 'laravel'
   | 'nextjs'
+  | 'vite'
   | 'gitignore'
   | 'usage';
 
@@ -91,7 +92,7 @@ export interface AuditReport {
   cwd: string;
   envFile: string;
   exampleFile: string;
-  detectedFrameworks: Array<'laravel' | 'nextjs'>;
+  detectedFrameworks: Array<'laravel' | 'nextjs' | 'vite'>;
   findings: Finding[];
   summary: AuditSummary;
   score: number;
