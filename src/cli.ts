@@ -20,7 +20,7 @@ Usage:
 Options:
   --env <path>         Path to env file (default: .env)
   --example <path>     Path to example file (default: .env.example)
-  --preset <name>      auto | laravel | nextjs | vite | both | none (default: auto)
+  --preset <name>      auto | laravel | nextjs | vite | nuxt | both | none (default: auto)
   --prod               Enforce production security checks regardless of APP_ENV/NODE_ENV
   --format <fmt>       pretty | json | sarif (default: pretty)
   --strict             Treat warnings as failures (exit code 1)
@@ -199,8 +199,8 @@ function main(): void {
   }
 
   const presetRaw = typeof args.flags.preset === 'string' ? args.flags.preset : 'auto';
-  if (!['auto', 'laravel', 'nextjs', 'vite', 'both', 'none'].includes(presetRaw)) {
-    console.error(`Invalid preset: ${presetRaw}. Use auto, laravel, nextjs, vite, both, or none.`);
+  if (!['auto', 'laravel', 'nextjs', 'vite', 'nuxt', 'both', 'none'].includes(presetRaw)) {
+    console.error(`Invalid preset: ${presetRaw}. Use auto, laravel, nextjs, vite, nuxt, both, or none.`);
     process.exit(2);
   }
 

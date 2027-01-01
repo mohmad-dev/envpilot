@@ -98,7 +98,7 @@ import { auditProject, diffEnvs, parseEnv, formatReport } from '@mohmad-dev/envp
 
 const report = auditProject({
   cwd: process.cwd(),
-  preset: 'auto', // 'auto' | 'laravel' | 'nextjs' | 'both' | 'none'
+  preset: 'auto', // 'auto' | 'laravel' | 'nextjs' | 'vite' | 'nuxt' | 'both' | 'none'
   forceProd: true,
   checkUsage: true,
 });
@@ -156,6 +156,10 @@ Global flags: `--no-color`, `-h` / `--help`, `-v` / `--version`.
 - `NEXTJS_AUTH_SECRET_WEAK`: `NEXTAUTH_SECRET` / `AUTH_SECRET` missing, placeholder, or `< 32` characters
 - `NEXTJS_LOCALHOST_URL_IN_PROD`: `NEXTAUTH_URL`, `AUTH_URL`, or `NEXT_PUBLIC_*_URL` pointing to localhost in production
 - `NEXTJS_DEBUG_IN_PROD`: `NEXT_PUBLIC_DEBUG=true` or `DEBUG=*` in production
+
+### Nuxt Preset (`--preset nuxt`)
+Envpilot detects `nuxt.config.ts`, `.js` or `.mjs`, a `nuxt` dependency or dev dependency, or a `NUXT_PUBLIC_` key.
+- `NUXT_SECRET_IN_PUBLIC_VAR` flags public variables with sensitive names or values matching a secret pattern. Findings show masked values. Keep credentials in private `runtimeConfig` on the server.
 
 ### Vite Preset (`--preset vite` or auto-detected via `vite.config.*` / `package.json`)
 - `VITE_SECRET_IN_PUBLIC_VAR`: `VITE_*` variable with a sensitive name (`SECRET`, `TOKEN`, `PASSWORD`, `SERVICE_ROLE`, `DATABASE_URL`, etc.) or matching a secret pattern
@@ -241,7 +245,7 @@ workflows:
 ## Limitations
 
 - Detection is pattern/heuristic based (regex secret patterns, name heuristics); it can miss secrets and can produce false positives. It complements, not replaces, dedicated secret scanners.
-- Presets only cover the Laravel, Next.js, and Vite rules listed above.
+- Presets only cover the Laravel, Next.js, Vite, and Nuxt rules listed above.
 - Production-only rules apply when `APP_ENV`/`NODE_ENV` indicates production or `--prod` is passed.
 
 ## Development

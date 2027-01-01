@@ -79,6 +79,20 @@ describe('CLI (built binary)', () => {
     expect(r.stdout).toMatch(/\d+\.\d+\.\d+/);
   });
 
+  it.skipIf(!built)('reports Nuxt exposure without printing the credential', () => {
+    const dir = tmp();
+    const token = 'sk_' + 'live_' + '1234567890abcdef12345678';
+    fs.writeFileSync(path.join(dir, '.env'), 'NUXT_PUBLIC_LABEL=' + token);
+    const r = spawnSync(process.execPath, [cli, 'check', dir, '--preset', 'nuxt', '--format', 'json'], {
+      encoding: 'utf8',
+    });
+    expect(r.status).toBe(1);
+    expect(JSON.parse(r.stdout).findings).toContainEqual(
+      expect.objectContaining({ ruleId: 'NUXT_SECRET_IN_PUBLIC_VAR' }),
+    );
+    expect(r.stdout + r.stderr).not.toContain(token);
+  });
+
   it.skipIf(!built)('exits 1 on a Laravel project with APP_DEBUG=true in production', () => {
     const dir = tmp();
     fs.writeFileSync(path.join(dir, 'artisan'), '');

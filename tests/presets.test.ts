@@ -162,3 +162,41 @@ describe('Vite preset', () => {
     expect(report.findings.some((f) => f.ruleId === 'VITE_SECRET_IN_PUBLIC_VAR')).toBe(true);
   });
 });
+
+describe('Nuxt preset', () => {
+  it.each(['ts', 'js', 'mjs'])('detects nuxt.config.%s without executing it', (ext) => {
+    const dir = makeTempDir();
+    fs.writeFileSync(path.join(dir, 'nuxt.config.' + ext), 'throw new Error()');
+    expect(auditProject({ cwd: dir }).detectedFrameworks).toContain('nuxt');
+  });
+
+  it.each(['dependencies', 'devDependencies'])('recognizes nuxt in %s', (field) => {
+    const dir = makeTempDir();
+    const pkg = path.join(dir, 'package.json');
+    fs.writeFileSync(pkg, '{');
+    expect(auditProject({ cwd: dir }).detectedFrameworks).not.toContain('nuxt');
+    fs.writeFileSync(pkg, JSON.stringify({ [field]: { nuxt: '^3' } }));
+    expect(auditProject({ cwd: dir }).detectedFrameworks).toContain('nuxt');
+  });
+
+  it('flags sensitive names and masks matching values only in public variables', () => {
+    const dir = makeTempDir();
+    const token = 'sk_' + 'live_' + '1234567890abcdef12345678';
+    fs.writeFileSync(path.join(dir, '.env'), [
+      'NUXT_PUBLIC_TOKEN=synthetic-value',
+      'NUXT_PUBLIC_LABEL=' + token,
+      'NUXT_PUBLIC_SITE_NAME=Demo',
+      'NUXT_API_SECRET=server-only',
+    ].join('\n'));
+
+    for (const preset of ['auto', 'nuxt'] as const) {
+      const report = auditProject({ cwd: dir, preset });
+      const hits = report.findings.filter(f => f.ruleId === 'NUXT_SECRET_IN_PUBLIC_VAR');
+      expect(hits.map(f => f.key).sort()).toEqual(['NUXT_PUBLIC_LABEL', 'NUXT_PUBLIC_TOKEN']);
+      expect(hits.every(f => f.severity === 'critical' && f.maskedValue?.includes('****'))).toBe(true);
+      expect(JSON.stringify(report)).not.toContain(token);
+      expect(JSON.stringify(report)).not.toContain('synthetic-value');
+    }
+    expect(auditProject({ cwd: dir, preset: 'none' }).detectedFrameworks).not.toContain('nuxt');
+  });
+});
